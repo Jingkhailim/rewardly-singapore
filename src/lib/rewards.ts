@@ -40,7 +40,7 @@ export function reward(
   }
   if (mode === "cashback") {
     const rate = foreign ? 0.005 : 0.015;
-    const value = Math.min(safe * rate, Math.max(0, 500 - stockbackUsed));
+    const value = safe * rate;
     return { units: value, value, formula: `${money(safe)} × ${rate * 100}%`, unit: "cashback" };
   }
   if (mode === "miles") {
@@ -138,17 +138,15 @@ export const demoSpends: Spend[] = [
     card_used: "stockback",
     date: "2026-12-01",
   },
-  ...monthTotals
-    .slice(0, 11)
-    .map((amount, index) => ({
-      id: `month-${index}`,
-      merchant: "Monthly example spending",
-      category: index % 3 === 0 ? "Dining" : index % 3 === 1 ? "Travel" : "Shopping",
-      amount,
-      is_foreign: false,
-      card_used: "cashback" as Mode,
-      date: `2026-${String(index + 1).padStart(2, "0")}-15`,
-    })),
+  ...monthTotals.slice(0, 11).map((amount, index) => ({
+    id: `month-${index}`,
+    merchant: "Monthly example spending",
+    category: index % 3 === 0 ? "Dining" : index % 3 === 1 ? "Travel" : "Shopping",
+    amount,
+    is_foreign: false,
+    card_used: "cashback" as Mode,
+    date: `2026-${String(index + 1).padStart(2, "0")}-15`,
+  })),
 ];
 
 export function stockbackUsed(spends: Spend[], date: string, excludedId = "") {

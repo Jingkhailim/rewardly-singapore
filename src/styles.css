@@ -915,3 +915,310 @@ td {
     animation: none;
   }
 }
+
+.main-shell,
+.dashboard-grid,
+.stack,
+.panel {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar nav {
+    gap: 2px;
+  }
+  .nav-link {
+    padding: 5px 6px;
+    font-size: 8px;
+  }
+  .page-heading > div {
+    min-width: 0;
+  }
+  .alert-band .alert-action {
+    margin-left: 28px;
+  }
+  .chart {
+    min-width: 0;
+  }
+  .wallet-item .card-meta {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+.issuer-product {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding-block: 10px;
+}
+.issuer-product img {
+  width: 160px;
+  height: 142px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.issuer-product h2 {
+  font-size: 18px;
+  font-weight: 750;
+  margin: 0 0 10px;
+}
+.issuer-product p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  max-width: 500px;
+}
+@media (max-width: 700px) {
+  .issuer-product {
+    gap: 16px;
+  }
+  .issuer-product img {
+    width: 110px;
+    height: 100px;
+  }
+  .issuer-product h2 {
+    font-size: 15px;
+  }
+  .issuer-product p {
+    font-size: 10px;
+  }
+}
+
+:root {
+  --joy-coral: oklch(0.7 0.14 24);
+  --joy-coral-soft: oklch(0.969 0.021 24);
+  --joy-blue: oklch(0.64 0.13 245);
+  --joy-blue-soft: oklch(0.965 0.02 245);
+  --joy-yellow: oklch(0.87 0.14 90);
+  --joy-yellow-soft: oklch(0.974 0.034 90);
+  --shadow-play: 0 4px 0 oklch(0.25 0.016 160 / 0.055);
+}
+.heading-with-mascot {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.reward-mascot {
+  position: relative;
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+  background: var(--joy-yellow);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transform: rotate(-10deg);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.mascot-eyes {
+  display: flex;
+  gap: 10px;
+  position: absolute;
+  top: 15px;
+  left: 13px;
+}
+.mascot-eyes i {
+  height: 6px;
+  width: 4px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.mascot-smile {
+  position: absolute;
+  width: 17px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  left: 14px;
+  top: 25px;
+}
+.mascot-spark {
+  position: absolute;
+  top: -12px;
+  right: -11px;
+  width: 18px;
+  color: var(--positive);
+  transform: rotate(10deg);
+}
+.page-heading p {
+  margin-top: 10px;
+}
+.metric {
+  box-shadow: var(--shadow-play);
+  transition: transform 0.2s ease;
+}
+.metric:hover {
+  transform: translateY(-3px);
+}
+.metric:nth-child(2) {
+  background: var(--joy-blue-soft);
+}
+.metric:nth-child(3) {
+  background: var(--joy-yellow-soft);
+}
+.metric:nth-child(2) .metric-label svg {
+  color: var(--joy-blue);
+}
+.metric:nth-child(3) .metric-label svg {
+  color: var(--warning);
+}
+.metric.highlight {
+  border-bottom: 4px solid var(--primary);
+}
+.metric-label svg {
+  width: 20px;
+  height: 20px;
+}
+.panel {
+  transition: box-shadow 0.2s ease;
+}
+.picker-panel {
+  border-top: 3px solid var(--primary);
+}
+.winner {
+  position: relative;
+  isolation: isolate;
+}
+.celebrate {
+  animation: reward-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+}
+.reward-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+.reward-confetti i {
+  position: absolute;
+  width: 5px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--joy-coral);
+  top: 0;
+  left: 12%;
+  animation: confetti-fall 1.2s ease-out both;
+}
+.reward-confetti i:nth-child(3n) {
+  background: var(--joy-blue);
+}
+.reward-confetti i:nth-child(3n + 1) {
+  background: var(--joy-yellow);
+}
+.reward-confetti i:nth-child(2n) {
+  left: 32%;
+  animation-delay: 0.1s;
+}
+.reward-confetti i:nth-child(3n) {
+  left: 52%;
+  animation-delay: 0.15s;
+}
+.reward-confetti i:nth-child(4n) {
+  left: 72%;
+  animation-delay: 0.05s;
+}
+.reward-confetti i:nth-child(5n) {
+  left: 87%;
+  animation-delay: 0.2s;
+}
+.winner-name span:last-child {
+  font-family: var(--font-display);
+  font-size: 23px;
+}
+.nav-link.active {
+  box-shadow: 3px 3px 0 oklch(1 0 0 / 0.13);
+}
+.merchant-icon {
+  transform: rotate(-3deg);
+}
+.trust-card {
+  transition: transform 0.25s ease;
+}
+.trust-card:hover {
+  transform: rotate(-1deg) translateY(-3px);
+}
+@keyframes reward-pop {
+  0% {
+    transform: scale(0.96);
+  }
+  70% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(110px) rotate(260deg);
+  }
+}
+@media (max-width: 700px) {
+  .heading-with-mascot {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .reward-mascot {
+    width: 35px;
+    height: 35px;
+    margin-top: 4px;
+  }
+  .mascot-eyes {
+    top: 10px;
+    left: 8px;
+    gap: 7px;
+  }
+  .mascot-eyes i {
+    height: 5px;
+    width: 3px;
+  }
+  .mascot-smile {
+    left: 9px;
+    top: 19px;
+    width: 13px;
+    height: 6px;
+  }
+  .heading-with-mascot h1 {
+    font-size: 22px;
+  }
+  .mascot-spark {
+    width: 14px;
+    top: -9px;
+    right: -7px;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .page-heading > div:first-child {
+    flex: 1;
+    min-width: 220px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate,
+  .reward-confetti i {
+    animation: none;
+  }
+  .metric,
+  .trust-card {
+    transition: none;
+  }
+  .metric:hover,
+  .trust-card:hover {
+    transform: none;
+  }
+  .reward-confetti {
+    display: none;
+  }
+}

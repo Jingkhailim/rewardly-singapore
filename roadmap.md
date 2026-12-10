@@ -1,9 +1,11 @@
 # Card Rewards Optimizer
-- [ ] Build dashboard, picker, transaction history, wallet, and Linkpoints tracker.
-- [ ] Connect private accounts, transactions, receipt storage, and live updates.
-- [ ] Test reward rules and verify desktop/mobile flows.
-- [ ] Save profiles with display names and avatars; show signed-in identity.
-- [ ] Show Singapore rate updates with clear supplied-rate provenance.
-- [ ] Check Stockback, dollar cashback, and KrisFlyer mile distinctions against issuer sources.
-- [ ] Let users save multiple cards without collecting full card numbers or security codes.
-- [ ] Compare Singapore credit cards by estimated cashback and link to official bank application pages.
+- [x] Build dashboard, picker, transaction history, wallet, and Linkpoints tracker.
+- [x] Connect private accounts, transactions, receipt storage, and live updates.
+- [x] Test reward rules and verify desktop/mobile flows.
+- [x] Save profiles with display names and avatars; show signed-in identity.
+- [x] Show Singapore rate updates with clear supplied-rate provenance.
+- [x] Check Stockback, dollar cashback, and KrisFlyer mile distinctions against issuer sources.
+- [x] Let users save multiple cards without collecting full card numbers or security codes.
+- [x] Compare Singapore credit cards by estimated cashback and link to official bank application pages.
+- [x] Remove all card-number collection; identify cards by bank product details only.
+- [x] Make the interface more fun with playful colors and reward celebrations.

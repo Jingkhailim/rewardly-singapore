@@ -43,6 +43,7 @@ import {
   Upload,
   ExternalLink,
   RefreshCw,
+  Trophy,
 } from "lucide-react";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAccount } from "./account-provider";
+import { CardWallet, CardComparison } from "./card-wallet";
+import trustCardAsset from "@/assets/trust-freedom.webp.asset.json";
 import {
   reward,
   recommend,
@@ -70,7 +73,8 @@ import {
   type Mode,
   type Spend,
 } from "@/lib/rewards";
-export type View = "dashboard" | "transactions" | "cards" | "linkpoints" | "updates" | "settings";
+export type View =
+  "dashboard" | "transactions" | "cards" | "linkpoints" | "updates" | "settings" | "compare";
 const categories = ["Dining", "Travel", "Shopping", "Groceries", "Transport", "Other"];
 const titles: Record<View, string> = {
   dashboard: "Overview",
@@ -79,6 +83,7 @@ const titles: Record<View, string> = {
   linkpoints: "Linkpoints",
   updates: "Rate updates",
   settings: "Settings",
+  compare: "Compare cards",
 };
 const categoryIcon = (category: string) =>
   category === "Dining"
@@ -363,18 +368,16 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
         const { error } = await supabase.storage.from("receipts").upload(receiptPath, receipt);
         if (error) throw error;
       }
-      const { error } = await supabase
-        .from("transactions")
-        .insert({
-          user_id: user.id,
-          amount: Number(logAmount),
-          merchant: logMerchant,
-          category: logCategory,
-          card_used: logMode,
-          is_foreign: logForeign,
-          date: logDate,
-          receipt_path: receiptPath,
-        });
+      const { error } = await supabase.from("transactions").insert({
+        user_id: user.id,
+        amount: Number(logAmount),
+        merchant: logMerchant,
+        category: logCategory,
+        card_used: logMode,
+        is_foreign: logForeign,
+        date: logDate,
+        receipt_path: receiptPath,
+      });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["transactions", user.id] });
       setLogOpen(false);
@@ -395,14 +398,12 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
       setAuthOpen(true);
       return;
     }
-    const { error } = await supabase
-      .from("profiles")
-      .upsert({
-        id: user.id,
-        display_name: profileName,
-        avatar_url: avatarUrl || null,
-        mile_value: mileValue,
-      });
+    const { error } = await supabase.from("profiles").upsert({
+      id: user.id,
+      display_name: profileName,
+      avatar_url: avatarUrl || null,
+      mile_value: mileValue,
+    });
     if (error) toast.error(error.message);
     else {
       await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
@@ -415,15 +416,13 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
       setAuthOpen(true);
       return;
     }
-    const { error } = await supabase
-      .from("linkpoints")
-      .upsert({
-        user_id: user.id,
-        balance: Number(pointsBalance),
-        outside_fairprice_spend: Number(pointsSpend),
-        expiry_date: pointsExpiry,
-        tracking_month: "2026-12-01",
-      });
+    const { error } = await supabase.from("linkpoints").upsert({
+      user_id: user.id,
+      balance: Number(pointsBalance),
+      outside_fairprice_spend: Number(pointsSpend),
+      expiry_date: pointsExpiry,
+      tracking_month: "2026-12-01",
+    });
     if (error) toast.error(error.message);
     else {
       await queryClient.invalidateQueries({ queryKey: ["points", user.id] });
@@ -440,6 +439,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
     { to: "/transactions" as const, icon: ReceiptText, label: "Transactions", key: "transactions" },
     { to: "/cards" as const, icon: CreditCard, label: "My cards", key: "cards" },
     { to: "/linkpoints" as const, icon: Gift, label: "Linkpoints", key: "linkpoints" },
+    { to: "/compare" as const, icon: TrendingUp, label: "Compare cards", key: "compare" },
     { to: "/updates" as const, icon: RefreshCw, label: "Rate updates", key: "updates" },
   ];
   const logButton = (
@@ -684,7 +684,17 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                 </Button>
               </>
             ) : (
-              <span className="text-xs font-medium">Hi, {String(name).split(" ")[0]}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium">Hi, {String(name).split(" ")[0]}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Sign out"
+                  onClick={() => void signOut()}
+                >
+                  <LogOut />
+                </Button>
+              </div>
             )}
             <span className="date-label text-[11px] text-muted-foreground">Singapore · SGD</span>
             <Link
@@ -700,19 +710,33 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
         <main className="page reveal">
           <div className="page-heading">
             <div>
-              <h1>{view === "dashboard" ? "Make every swipe count." : titles[view]}</h1>
+              <div className="heading-with-mascot">
+                {view === "dashboard" && (
+                  <div className="reward-mascot" aria-hidden="true">
+                    <span className="mascot-eyes">
+                      <i />
+                      <i />
+                    </span>
+                    <span className="mascot-smile" />
+                    <Sparkles className="mascot-spark" />
+                  </div>
+                )}
+                <h1>{view === "dashboard" ? "Good swipes. Great rewards." : titles[view]}</h1>
+              </div>
               <p>
                 {view === "dashboard"
                   ? "Your spending, your rewards. A clearer picture of both."
                   : view === "transactions"
                     ? "A little clarity on where your money goes."
                     : view === "cards"
-                      ? "One Trust card. Different ways to get more back."
+                      ? "Your cards in one place. Choose what works for you."
                       : view === "linkpoints"
                         ? "Keep your everyday rewards from slipping away."
                         : view === "updates"
                           ? "Stay ahead of changes to your Singapore card rewards."
-                          : "Your account, just the way you like it."}
+                          : view === "compare"
+                            ? "Find a worthwhile cashback card for your Singapore spending."
+                            : "Your account, just the way you like it."}
               </p>
             </div>
             <div className="flex gap-3 items-center">
@@ -847,6 +871,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                               }}
                             />
                             <Area
+                              isAnimationActive={false}
                               type="monotone"
                               dataKey="optimal"
                               name="Potential"
@@ -855,6 +880,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                               fill="url(#rewardFill)"
                             />
                             <Area
+                              isAnimationActive={false}
                               type="monotone"
                               dataKey="actual"
                               name="Earned"
@@ -999,13 +1025,20 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                         <ArrowRight className="ml-auto" />
                       </Button>
                       {winner && (
-                        <div className="winner">
+                        <div className={`winner ${picked ? "celebrate" : ""}`}>
+                          {picked && (
+                            <div className="reward-confetti" aria-hidden="true">
+                              {Array.from({ length: 12 }, (_, i) => (
+                                <i key={i} />
+                              ))}
+                            </div>
+                          )}
                           <div className="winner-head">
                             <span className="flex items-center gap-1">
-                              <Check className="size-3" />
-                              YOUR BEST PICK
+                              <Trophy className="size-3" />
+                              YOUR WINNING PICK
                             </span>
-                            <span>{picked ? "Calculated" : "ESTIMATE"}</span>
+                            <span>{picked ? "Nice choice!" : "ESTIMATE"}</span>
                           </div>
                           <div className="winner-name">
                             <span>Trust {modeNames[winner.mode]}</span>
@@ -1108,6 +1141,34 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
               </div>
               {transactionTable()}
             </section>
+          )}
+          {view === "compare" && <CardComparison requestSignIn={() => setAuthOpen(true)} />}
+          {view === "cards" && (
+            <>
+              <CardWallet requestSignIn={() => setAuthOpen(true)} />
+              <section className="issuer-product mb-6">
+                <img
+                  src={trustCardAsset.url}
+                  alt="Trust Freedom credit card — official bank product image"
+                />
+                <div>
+                  <h2>Trust Freedom credit card</h2>
+                  <p>
+                    One card, three reward choices: Stockback, miles or cashback. Choose your reward
+                    mode each quarter.
+                  </p>
+                  <a
+                    href="https://trustbank.sg/freedom-credit-card/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-positive text-xs inline-flex items-center gap-2"
+                  >
+                    View official bank details
+                    <ExternalLink className="size-3" />
+                  </a>
+                </div>
+              </section>
+            </>
           )}
           {view === "cards" && (
             <div className="wallet-grid">

@@ -33,3 +33,5 @@ use the editor.
 - Keep reward calculations in a browser-safe, independently tested module; all screens must share the same formulas.
 - Keep the main app public with clearly labeled example data, and use authenticated owner-scoped access for saved profiles, transactions, and receipts; examples must never become a user's financial records automatically.
 - Store profile fields in the owner-only profiles table and create profiles through the signup trigger; profile metadata must not confer permissions.
+
+- Keep official bank product comparisons in a shared catalog with explicit fee uncertainty; identify saved cards by catalog product rather than payment credentials; application buttons must open issuer pages, not submit applications or collect card credentials.

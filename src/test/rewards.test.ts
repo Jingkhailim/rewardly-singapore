@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { reward, remainingSpend, daysUntil, demoSpends } from "@/lib/rewards";
 describe("Supplied reward rules", () => {
+  it("does not cap unlimited cashback", () =>
+    expect(reward(40000, "cashback", false, "", "2026-12-10", 0.015, 500).value).toBe(600));
   it("caps Stockback at $500 per quarter", () =>
     expect(reward(20000, "stockback", false, "", "2026-12-10").value).toBe(500));
   it("respects Stockback already earned in the quarter", () =>
