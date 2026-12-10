@@ -58,6 +58,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAccount } from "./account-provider";
+import { PurchasePicker } from "./purchase-picker";
 import { CardWallet, CardComparison } from "./card-wallet";
 import trustCardAsset from "@/assets/trust-freedom.webp.asset.json";
 import {
@@ -923,170 +924,10 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                   </section>
                 </div>
                 <div className="stack">
-                  <section className="panel picker-panel">
-                    <div className="panel-head">
-                      <div>
-                        <h2 className="flex gap-2 items-center">
-                          <Sparkles className="size-4 text-positive" />
-                          Before you pay
-                        </h2>
-                        <p>Find the best reward mode for your next spend</p>
-                      </div>
-                    </div>
-                    <form
-                      className="panel-body"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setPicked(true);
-                      }}
-                    >
-                      <div className="form-grid">
-                        <div className="field-group">
-                          <label className="field-label" htmlFor="amount">
-                            Amount (SGD)
-                          </label>
-                          <div className="amount-field">
-                            <span>$</span>
-                            <input
-                              className="field"
-                              id="amount"
-                              type="number"
-                              min="0.01"
-                              step="0.01"
-                              required
-                              value={amount}
-                              onChange={(e) => {
-                                setAmount(e.target.value);
-                                setPicked(false);
-                              }}
-                            />
-                          </div>
-                        </div>
-                        <div className="field-group">
-                          <label className="field-label" htmlFor="category">
-                            Category
-                          </label>
-                          <select
-                            className="field"
-                            id="category"
-                            value={category}
-                            onChange={(e) => setCategory(e.target.value)}
-                          >
-                            {categories.map((c) => (
-                              <option key={c}>{c}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                      <div className="field-group">
-                        <label className="field-label" htmlFor="merchant">
-                          Merchant
-                        </label>
-                        <input
-                          className="field"
-                          id="merchant"
-                          placeholder="e.g. Din Tai Fung, FairPrice"
-                          value={merchant}
-                          onChange={(e) => {
-                            setMerchant(e.target.value);
-                            setPicked(false);
-                          }}
-                        />
-                      </div>
-                      <div className="segment mb-4">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          aria-pressed={!foreign}
-                          onClick={() => {
-                            setForeign(false);
-                            setPicked(false);
-                          }}
-                        >
-                          <MapPin />
-                          Local spend
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          aria-pressed={foreign}
-                          onClick={() => {
-                            setForeign(true);
-                            setPicked(false);
-                          }}
-                        >
-                          <Globe2 />
-                          Foreign spend
-                        </Button>
-                      </div>
-                      <Button className="w-full" type="submit">
-                        <Sparkles />
-                        {picked ? "Best mode found" : "Find my best mode"}
-                        <ArrowRight className="ml-auto" />
-                      </Button>
-                      {winner && (
-                        <div className={`winner ${picked ? "celebrate" : ""}`}>
-                          {picked && (
-                            <div className="reward-confetti" aria-hidden="true">
-                              {Array.from({ length: 12 }, (_, i) => (
-                                <i key={i} />
-                              ))}
-                            </div>
-                          )}
-                          <div className="winner-head">
-                            <span className="flex items-center gap-1">
-                              <Trophy className="size-3" />
-                              YOUR WINNING PICK
-                            </span>
-                            <span>{picked ? "Nice choice!" : "ESTIMATE"}</span>
-                          </div>
-                          <div className="winner-name">
-                            <span>Trust {modeNames[winner.mode]}</span>
-                            <span>{money(winner.value)}</span>
-                          </div>
-                          <p>
-                            {winner.formula}
-                            {winner.mode === "miles" ? ` · ${winner.units} miles` : ""}
-                          </p>
-                        </div>
-                      )}
-                      <div className="comparison">
-                        {best.slice(1).map((r) => (
-                          <div className="comparison-row" key={r.mode}>
-                            <span>{modeNames[r.mode]}</span>
-                            <strong>
-                              {r.mode === "miles"
-                                ? `${r.units.toLocaleString()} miles · `
-                                : r.mode === "linkpoints"
-                                  ? `${r.units.toLocaleString()} pts · `
-                                  : ""}
-                              {money(r.value)}
-                            </strong>
-                          </div>
-                        ))}
-                      </div>
-                      <details className="mt-4 text-[10px] text-muted-foreground">
-                        <summary className="cursor-pointer">Assumptions & purchase date</summary>
-                        <label className="block mt-3">
-                          Purchase date
-                          <input
-                            aria-label="Purchase date"
-                            className="field mt-1"
-                            type="date"
-                            value={purchaseDate}
-                            onChange={(e) => setPurchaseDate(e.target.value)}
-                          />
-                        </label>
-                        <p>
-                          Trust Miles convert 1:1 to KrisFlyer or Max Miles. Estimated value:{" "}
-                          {(mileValue * 100).toFixed(1)}¢ each. SGD-equivalent spend; foreign fees
-                          excluded. Stockback is stock value, not cash, capped at $500 per quarter.
-                          Mode changes are quarterly, not per purchase; this is a comparison, not an
-                          automatic card switch.
-                        </p>
-                      </details>
-                    </form>
-                  </section>
+                  <PurchasePicker
+                    mileValue={mileValue}
+                    stockbackUsed={stockbackUsed(spends, purchaseDate, "zzzz")}
+                  />
                   {pointsPanel}
                   <section className="panel">
                     <div className="panel-head">
@@ -1142,7 +983,17 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
               {transactionTable()}
             </section>
           )}
-          {view === "compare" && <CardComparison requestSignIn={() => setAuthOpen(true)} />}
+          {view === "compare" && (
+            <>
+              <div className="purchase-compare-full mb-6">
+                <PurchasePicker
+                  mileValue={mileValue}
+                  stockbackUsed={stockbackUsed(spends, purchaseDate, "zzzz")}
+                />
+              </div>
+              <CardComparison requestSignIn={() => setAuthOpen(true)} />
+            </>
+          )}
           {view === "cards" && (
             <>
               <CardWallet requestSignIn={() => setAuthOpen(true)} />

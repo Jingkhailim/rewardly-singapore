@@ -35,3 +35,4 @@ use the editor.
 - Store profile fields in the owner-only profiles table and create profiles through the signup trigger; profile metadata must not confer permissions.
 
 - Keep official bank product comparisons in a shared catalog with explicit fee uncertainty; identify saved cards by catalog product rather than payment credentials; application buttons must open issuer pages, not submit applications or collect card credentials.
+- Compare individual purchases across banks with the shared product catalog and purchase calculator; keep miles as an explicit user-valued estimate and distinguish purchase rewards from annual fee comparisons.

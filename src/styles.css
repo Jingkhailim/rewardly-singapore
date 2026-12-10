@@ -1222,3 +1222,104 @@ td {
     display: none;
   }
 }
+
+.purchase-options {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+.purchase-options summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.purchase-card-options {
+  display: grid;
+  gap: 10px;
+  padding-block: 13px;
+}
+.purchase-card-options label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  color: var(--foreground);
+  font-size: 11px;
+}
+.purchase-card-options input {
+  margin-top: 3px;
+  accent-color: var(--positive);
+}
+.purchase-card-options small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+.purchase-best-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 15px;
+  gap: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+.purchase-best-grid small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+.purchase-best-grid strong {
+  display: block;
+  font-size: 16px;
+  margin-block: 5px;
+}
+.purchase-best-grid span {
+  font-size: 9px;
+  line-height: 1.5;
+  display: block;
+}
+.purchase-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  border-bottom: 1px solid var(--border);
+  padding: 9px 0;
+}
+.purchase-result > div:first-child {
+  min-width: 0;
+}
+.purchase-result small {
+  display: block;
+  font-size: 9px;
+  color: var(--muted-foreground);
+  margin-top: 5px;
+}
+.purchase-result a {
+  display: inline-flex;
+  margin-left: 7px;
+  color: var(--muted-foreground);
+}
+.picker-panel .winner-name {
+  gap: 14px;
+  align-items: start;
+}
+.picker-panel .winner-name span:first-child {
+  font-size: 15px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.picker-panel .winner-name span:last-child {
+  white-space: nowrap;
+}
+.purchase-compare-full .panel-body {
+  display: block;
+  max-width: 800px;
+}
+.purchase-compare-full .purchase-card-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .purchase-compare-full .purchase-card-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

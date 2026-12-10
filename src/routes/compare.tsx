@@ -3,16 +3,17 @@ import { Optimizer } from "@/components/rewards/optimizer";
 export const Route = createFileRoute("/compare")({
   head: () => ({
     meta: [
-      { title: "Compare Singapore Cashback Cards — Rewardly" },
+      { title: "Compare Singapore Card Rewards — Rewardly" },
       {
         name: "description",
         content:
-          "Compare estimated cashback and annual fees across Singapore credit cards, save cards to your wallet, and apply through official banks.",
+          "Compare purchases across Trust, DBS and competitors by cashback, Stockback and estimated miles value, with official bank details.",
       },
-      { property: "og:title", content: "Compare Singapore Cashback Cards — Rewardly" },
+      { property: "og:title", content: "Compare Singapore Card Rewards — Rewardly" },
       {
         property: "og:description",
-        content: "Compare cashback returns, annual fees, and official bank application links.",
+        content:
+          "Compare purchase rewards in Singapore dollars, miles value, and annual fees across banks.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

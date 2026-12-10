@@ -9,3 +9,9 @@
 - [x] Compare Singapore credit cards by estimated cashback and link to official bank application pages.
 - [x] Remove all card-number collection; identify cards by bank product details only.
 - [x] Make the interface more fun with playful colors and reward celebrations.
+
+## Cross-bank purchase picker
+- [x] Add verified DBS and competitor base cashback/miles products.
+- [x] Compare a purchase across selected cards in SGD-equivalent reward value.
+- [x] Show best cashback, Stockback, and miles options with assumptions and official sources.
+- [x] Test calculations and verify desktop/mobile purchase comparisons.
