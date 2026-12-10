@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { externalAuthPath, validWriteOrigin } from "./external-proxy-policy";
+import { externalAuthPath, validWriteOrigin, validReturnAddress } from "./external-proxy-policy";
 
 type Settings = { url: string | undefined; key: string | undefined; jwks: string | undefined };
 
@@ -42,7 +42,7 @@ export async function proxyExternalAuth(request: Request, settings: Settings) {
     for (const key of ["grant_type", "redirect_to", "scope"]) {
       const value = incoming.searchParams.get(key);
       if (value !== null) {
-        if (key === "redirect_to" && new URL(value).origin !== incoming.origin) {
+        if (key === "redirect_to" && !validReturnAddress(value, request.url)) {
           return reply(400, "Invalid return address.");
         }
         target.searchParams.set(key, value);

@@ -31,6 +31,7 @@ use the editor.
 
 ## Application architecture
 - Initialize external authentication lazily against the same-origin allowlisted proxy; read external settings only in request handlers, validate sessions with the configured JWKS, never expose configured values or use the administrative key for routine access, and never authorize Cloud records with external identities or link owners by email.
+- Validate authentication return addresses against the request origin or an exact list of this app's public origins; reverse-proxy internal origins must not reject legitimate preview signup, and other projects' hosts must remain blocked.
 - Keep reward calculations in a browser-safe, independently tested module; all screens must share the same formulas.
 - Keep the main app public with clearly labeled example data, and use authenticated owner-scoped access for saved profiles, transactions, and receipts; examples must never become a user's financial records automatically.
 - Store profile fields in the owner-only profiles table and create profiles through the signup trigger; profile metadata must not confer permissions.

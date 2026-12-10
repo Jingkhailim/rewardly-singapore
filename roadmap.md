@@ -1,4 +1,6 @@
 # Card Rewards Optimizer
+- [x] Fix account creation rejecting the preview's email-confirmation return address; regression tests pass, real temporary-account sign-in/refresh/sign-out verified, and simulated signup confirmation checked.
+- [x] Explain why example spending remains labeled “Demo data”; changing the display name does not create financial records.
 - [x] Use saved external settings through a same-origin authentication proxy, without exposing configured keys or URLs; administrative key is not used for ordinary sign-in.
 - [x] Verify token validation and real external sign-in error handling (successful real login still needs a confirmed external account).
 - [x] Switch email sign-in, signup, session and sign-out to the requested external authentication project.
