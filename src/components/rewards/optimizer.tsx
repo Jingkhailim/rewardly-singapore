@@ -642,11 +642,11 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
               ) : authUser ? (
                 String(name).slice(0, 2).toUpperCase()
               ) : (
-                "JD"
+                "JH"
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold truncate">{authUser ? name : "Demo account"}</div>
+              <div className="text-xs font-semibold truncate">{authUser ? name : "Jensen Huang"}</div>
               <div className="text-[10px] text-ink-muted mt-1">
                 {authUser ? "Signed in · Example spending" : "Explore your rewards"}
               </div>
