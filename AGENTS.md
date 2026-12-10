@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
+- Initialize external account authentication lazily in browser effects/events, separately from generated Cloud clients; external identities must never authorize existing Cloud records or be linked by email.
 - Keep reward calculations in a browser-safe, independently tested module; all screens must share the same formulas.
 - Keep the main app public with clearly labeled example data, and use authenticated owner-scoped access for saved profiles, transactions, and receipts; examples must never become a user's financial records automatically.
 - Store profile fields in the owner-only profiles table and create profiles through the signup trigger; profile metadata must not confer permissions.

@@ -45,7 +45,6 @@ import {
   RefreshCw,
   Trophy,
 } from "lucide-react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -56,7 +55,8 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { getExternalAuth } from "@/integrations/external-auth";
+import { privateSavingNotice } from "@/lib/account-access";
 import { useAccount } from "./account-provider";
 import { PurchasePicker } from "./purchase-picker";
 import { CardWallet, CardComparison } from "./card-wallet";
@@ -123,7 +123,7 @@ function CardVisual({ mode }: { mode: Mode }) {
   );
 }
 export function Optimizer({ view = "dashboard" }: { view?: View }) {
-  const { user } = useAccount();
+  const { recordsUser: user, user: authUser } = useAccount();
   const queryClient = useQueryClient();
   const [authOpen, setAuthOpen] = useState(false);
   const [signup, setSignup] = useState(false);
@@ -272,7 +272,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
     stockbackUsed(spends, purchaseDate, "zzzz"),
   );
   const winner = best[0];
-  const name = profile?.display_name || user?.user_metadata["full_name"] || "Your account";
+  const name = profile?.display_name || authUser?.user_metadata["display_name"] || authUser?.user_metadata["full_name"] || "Your account";
   const balance = user ? (points?.balance ?? 0) : 2019;
   const outside = user ? (points?.outside_fairprice_spend ?? 0) : 241.15;
   const expiry = user ? (points?.expiry_date ?? "2027-06-29") : "2027-06-29";
@@ -319,8 +319,9 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
     event.preventDefault();
     setBusy(true);
     try {
-      const { error } = signup
-        ? await supabase.auth.signUp({
+      const auth = getExternalAuth().auth;
+      const { data, error } = signup
+        ? await auth.signUp({
             email,
             password,
             options: {
@@ -328,12 +329,13 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
               data: { display_name: displayName },
             },
           })
-        : await supabase.auth.signInWithPassword({ email, password });
+        : await auth.signInWithPassword({ email, password });
       if (error) throw error;
-      if (signup) toast.success("Check your email to confirm your account.");
+      if (signup && !data.session) toast.success("Check your email to confirm your account.");
       else {
         setAuthOpen(false);
-        toast.success("Welcome back. Your spending is private.");
+        setPassword("");
+        toast.success("Welcome. You’re signed in to your account.");
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to sign in.");
@@ -341,24 +343,25 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
       setBusy(false);
     }
   }
-  async function social(provider: "google" | "lovable") {
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) toast.error(result.error.message);
-    else if (!result.redirected) setAuthOpen(false);
+  function requestPrivateAccess() {
+    if (authUser) toast.info(privateSavingNotice);
+    else setAuthOpen(true);
   }
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    const { error } = await getExternalAuth().auth.signOut();
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Signed out. Showing example data.");
   }
   async function saveSpend(event: FormEvent) {
     event.preventDefault();
     if (!user) {
       setLogOpen(false);
-      setAuthOpen(true);
+      requestPrivateAccess();
       return;
     }
     setBusy(true);
@@ -396,7 +399,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
     if (!user) {
-      setAuthOpen(true);
+      requestPrivateAccess();
       return;
     }
     const { error } = await supabase.from("profiles").upsert({
@@ -414,7 +417,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
   async function savePoints(event: FormEvent) {
     event.preventDefault();
     if (!user) {
-      setAuthOpen(true);
+      requestPrivateAccess();
       return;
     }
     const { error } = await supabase.from("linkpoints").upsert({
@@ -444,7 +447,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
     { to: "/updates" as const, icon: RefreshCw, label: "Rate updates", key: "updates" },
   ];
   const logButton = (
-    <Button onClick={() => (user ? setLogOpen(true) : setAuthOpen(true))}>
+    <Button onClick={() => (user ? setLogOpen(true) : requestPrivateAccess())}>
       <Plus />
       Log a spend
     </Button>
@@ -636,25 +639,25 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                   className="size-full rounded-full object-cover"
                   referrerPolicy="no-referrer"
                 />
-              ) : user ? (
+              ) : authUser ? (
                 String(name).slice(0, 2).toUpperCase()
               ) : (
                 "JD"
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold truncate">{user ? name : "Demo account"}</div>
+              <div className="text-xs font-semibold truncate">{authUser ? name : "Demo account"}</div>
               <div className="text-[10px] text-ink-muted mt-1">
-                {user ? "Personal workspace" : "Explore your rewards"}
+                {authUser ? "Signed in · Example spending" : "Explore your rewards"}
               </div>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              aria-label={user ? "Sign out" : "Sign in"}
-              onClick={() => (user ? void signOut() : setAuthOpen(true))}
+              aria-label={authUser ? "Sign out" : "Sign in"}
+              onClick={() => (authUser ? void signOut() : setAuthOpen(true))}
             >
-              {user ? <LogOut /> : <ChevronRight />}
+              {authUser ? <LogOut /> : <ChevronRight />}
             </Button>
           </div>
         </div>
@@ -673,7 +676,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
             rewardly
           </Link>
           <div className="topbar-actions">
-            {!user ? (
+            {!authUser ? (
               <>
                 <span className="demo-pill">
                   <span className="size-1.5 rounded-full bg-positive" />
@@ -686,6 +689,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
               </>
             ) : (
               <div className="flex items-center gap-2">
+                <span className="demo-pill">DEMO DATA</span>
                 <span className="text-xs font-medium">Hi, {String(name).split(" ")[0]}</span>
                 <Button
                   variant="ghost"
@@ -709,6 +713,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
           </div>
         </header>
         <main className="page reveal">
+          {authUser && <p role="status" className="text-sm text-muted-foreground mb-5">{privateSavingNotice}</p>}
           <div className="page-heading">
             <div>
               <div className="heading-with-mascot">
@@ -1234,7 +1239,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
                   Miles value is an estimate, not a guaranteed cash redemption rate.
                 </p>
                 <Button type="submit">
-                  {user ? "Save profile" : "Sign in to save your profile"}
+                  {authUser ? "Save profile" : "Sign in to save your profile"}
                   <Check />
                 </Button>
               </form>
@@ -1259,7 +1264,7 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
             </DialogTitle>
             <DialogDescription>
               {signup
-                ? "Create an account to keep your spending private."
+                ? "Create your rewards account. Confirm your email to finish signing up."
                 : "Sign in to your rewards workspace."}
             </DialogDescription>
           </DialogHeader>
@@ -1302,32 +1307,6 @@ export function Optimizer({ view = "dashboard" }: { view?: View }) {
               <ArrowRight />
             </Button>
           </form>
-          <div className="text-center text-xs text-muted-foreground">or continue with</div>
-          <Button variant="outline" onClick={() => void social("google")}>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-              />
-            </svg>
-            Continue with Google
-          </Button>
-          <Button variant="outline" onClick={() => void social("lovable")}>
-            <LovableMark />
-            Continue with Lovable
-          </Button>
           <Button variant="link" onClick={() => setSignup(!signup)}>
             {signup ? "Already have an account? Sign in" : "New here? Create an account"}
           </Button>

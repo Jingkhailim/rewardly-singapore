@@ -15,8 +15,9 @@ import { useAccount } from "./account-provider";
 import { cardProducts, compareCashback } from "@/lib/card-products";
 import { money } from "@/lib/rewards";
 import { toast } from "sonner";
+import { privateSavingNotice } from "@/lib/account-access";
 export function CardWallet({ requestSignIn }: { requestSignIn: () => void }) {
-  const { user } = useAccount();
+  const { recordsUser: user, user: authUser } = useAccount();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [product, setProduct] = useState(cardProducts[0]?.id ?? "trust-cashback");
@@ -75,7 +76,7 @@ export function CardWallet({ requestSignIn }: { requestSignIn: () => void }) {
               : "Sign in to keep your own cards together"}
           </p>
         </div>
-        <Button onClick={() => (user ? setOpen(true) : requestSignIn())}>
+        <Button onClick={() => (user ? setOpen(true) : authUser ? toast.info(privateSavingNotice) : requestSignIn())}>
           <Plus />
           Add a card
         </Button>
@@ -161,14 +162,15 @@ export function CardWallet({ requestSignIn }: { requestSignIn: () => void }) {
   );
 }
 export function CardComparison({ requestSignIn }: { requestSignIn: () => void }) {
-  const { user } = useAccount();
+  const { recordsUser: user, user: authUser } = useAccount();
   const qc = useQueryClient();
   const [spend, setSpend] = useState("1000");
   const [waived, setWaived] = useState(false);
   const rows = compareCashback(Number(spend), waived);
   async function add(product: string, name: string) {
     if (!user) {
-      requestSignIn();
+      if (authUser) toast.info(privateSavingNotice);
+      else requestSignIn();
       return;
     }
     const { error } = await supabase

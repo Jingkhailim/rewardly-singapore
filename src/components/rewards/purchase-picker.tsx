@@ -16,7 +16,7 @@ import { useAccount } from "./account-provider";
 import { supabase } from "@/integrations/supabase/client";
 type Props = { mileValue: number; stockbackUsed: number };
 export function PurchasePicker({ mileValue, stockbackUsed }: Props) {
-  const { user } = useAccount();
+  const { recordsUser: user } = useAccount();
   const [amount, setAmount] = useState("100");
   const [merchant, setMerchant] = useState("");
   const [foreign, setForeign] = useState(false);

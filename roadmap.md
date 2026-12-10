@@ -1,4 +1,7 @@
 # Card Rewards Optimizer
+- [x] Switch email sign-in, signup, session and sign-out to the requested external authentication project.
+- [x] Prevent external accounts from accessing existing Cloud records; verified real invalid-login requests and simulated session/sign-out (real successful login needs a confirmed external account).
+- [ ] Restore private saving after the external database is configured (blocked: external schema and migration access).
 - [x] Build dashboard, picker, transaction history, wallet, and Linkpoints tracker.
 - [x] Connect private accounts, transactions, receipt storage, and live updates.
 - [x] Test reward rules and verify desktop/mobile flows.
