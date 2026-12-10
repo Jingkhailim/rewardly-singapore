@@ -140,6 +140,7 @@ export type Database = {
           merchant: string
           receipt_path: string | null
           user_id: string
+          wallet_card_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -153,6 +154,7 @@ export type Database = {
           merchant: string
           receipt_path?: string | null
           user_id: string
+          wallet_card_id?: string | null
         }
         Update: {
           amount?: number
@@ -165,6 +167,7 @@ export type Database = {
           merchant?: string
           receipt_path?: string | null
           user_id?: string
+          wallet_card_id?: string | null
         }
         Relationships: [
           {
@@ -174,7 +177,42 @@ export type Database = {
             referencedRelation: "cards"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "transactions_wallet_card_id_fkey"
+            columns: ["wallet_card_id"]
+            isOneToOne: false
+            referencedRelation: "user_cards"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      user_cards: {
+        Row: {
+          created_at: string
+          id: string
+          last_four: string | null
+          nickname: string
+          product_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_four?: string | null
+          nickname: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_four?: string | null
+          nickname?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {

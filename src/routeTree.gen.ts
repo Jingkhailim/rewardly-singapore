@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CardsRouteImport } from './routes/cards'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as LinkpointsRouteImport } from './routes/linkpoints'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TransactionsRouteImport } from './routes/transactions'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const CardsRoute = CardsRouteImport.update({
   id: '/cards',
   path: '/cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LinkpointsRoute = LinkpointsRouteImport.update({
@@ -50,6 +56,7 @@ const UpdatesRoute = UpdatesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cards': typeof CardsRoute
+  '/compare': typeof CompareRoute
   '/linkpoints': typeof LinkpointsRoute
   '/settings': typeof SettingsRoute
   '/transactions': typeof TransactionsRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cards': typeof CardsRoute
+  '/compare': typeof CompareRoute
   '/linkpoints': typeof LinkpointsRoute
   '/settings': typeof SettingsRoute
   '/transactions': typeof TransactionsRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cards': typeof CardsRoute
+  '/compare': typeof CompareRoute
   '/linkpoints': typeof LinkpointsRoute
   '/settings': typeof SettingsRoute
   '/transactions': typeof TransactionsRoute
@@ -75,14 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/cards' | '/linkpoints' | '/settings' | '/transactions' | '/updates'
+    | '/'
+    | '/cards'
+    | '/compare'
+    | '/linkpoints'
+    | '/settings'
+    | '/transactions'
+    | '/updates'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/cards' | '/linkpoints' | '/settings' | '/transactions' | '/updates'
+    | '/'
+    | '/cards'
+    | '/compare'
+    | '/linkpoints'
+    | '/settings'
+    | '/transactions'
+    | '/updates'
   id:
     | '__root__'
     | '/'
     | '/cards'
+    | '/compare'
     | '/linkpoints'
     | '/settings'
     | '/transactions'
@@ -92,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CardsRoute: typeof CardsRoute
+  CompareRoute: typeof CompareRoute
   LinkpointsRoute: typeof LinkpointsRoute
   SettingsRoute: typeof SettingsRoute
   TransactionsRoute: typeof TransactionsRoute
@@ -112,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/cards'
       fullPath: '/cards'
       preLoaderRoute: typeof CardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/linkpoints': {
@@ -148,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CardsRoute: CardsRoute,
+  CompareRoute: CompareRoute,
   LinkpointsRoute: LinkpointsRoute,
   SettingsRoute: SettingsRoute,
   TransactionsRoute: TransactionsRoute,
