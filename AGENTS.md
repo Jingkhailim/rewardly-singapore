@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep reward calculations in a browser-safe, independently tested module; all screens must share the same formulas.
+- Keep the main app public with clearly labeled example data, and use authenticated owner-scoped access for saved profiles, transactions, and receipts; examples must never become a user's financial records automatically.
+- Store profile fields in the owner-only profiles table and create profiles through the signup trigger; profile metadata must not confer permissions.
