@@ -16,6 +16,7 @@ import { Route as LinkpointsRouteImport } from './routes/linkpoints'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as UpdatesRouteImport } from './routes/updates'
+import { Route as ApiPublicExternalSplatRouteImport } from './routes/api/public/external/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const UpdatesRoute = UpdatesRouteImport.update({
   path: '/updates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicExternalSplatRoute = ApiPublicExternalSplatRouteImport.update({
+  id: '/api/public/external/$',
+  path: '/api/public/external/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/transactions': typeof TransactionsRoute
   '/updates': typeof UpdatesRoute
+  '/api/public/external/$': typeof ApiPublicExternalSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/transactions': typeof TransactionsRoute
   '/updates': typeof UpdatesRoute
+  '/api/public/external/$': typeof ApiPublicExternalSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/transactions': typeof TransactionsRoute
   '/updates': typeof UpdatesRoute
+  '/api/public/external/$': typeof ApiPublicExternalSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/transactions'
     | '/updates'
+    | '/api/public/external/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/transactions'
     | '/updates'
+    | '/api/public/external/$'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/transactions'
     | '/updates'
+    | '/api/public/external/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TransactionsRoute: typeof TransactionsRoute
   UpdatesRoute: typeof UpdatesRoute
+  ApiPublicExternalSplatRoute: typeof ApiPublicExternalSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpdatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/external/$': {
+      id: '/api/public/external/$'
+      path: '/api/public/external/$'
+      fullPath: '/api/public/external/$'
+      preLoaderRoute: typeof ApiPublicExternalSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TransactionsRoute: TransactionsRoute,
   UpdatesRoute: UpdatesRoute,
+  ApiPublicExternalSplatRoute: ApiPublicExternalSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

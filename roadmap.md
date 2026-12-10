@@ -1,4 +1,6 @@
 # Card Rewards Optimizer
+- [x] Use saved external settings through a same-origin authentication proxy, without exposing configured keys or URLs; administrative key is not used for ordinary sign-in.
+- [x] Verify token validation and real external sign-in error handling (successful real login still needs a confirmed external account).
 - [x] Switch email sign-in, signup, session and sign-out to the requested external authentication project.
 - [x] Prevent external accounts from accessing existing Cloud records; verified real invalid-login requests and simulated session/sign-out (real successful login needs a confirmed external account).
 - [ ] Restore private saving after the external database is configured (blocked: external schema and migration access).
